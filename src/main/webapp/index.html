@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Order</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- LOGIN CHECK -->
+    <script>
+        if (!sessionStorage.getItem("userId")) {
+            window.location.replace("login.html");
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <h1>🍔 Food Order</h1>
+
+        <div>
+            <button onclick="viewCart()">View Cart</button>
+            <button onclick="viewOrders()">My Orders</button>
+            <button onclick="window.location.href='login.html'">Login</button>
+        </div>
+    </nav>
+
+    <!-- FOOD MENU -->
+    <section id="menu">
+        <h2>Our Food Menu</h2>
+
+        <div id="foodContainer" class="food-container">
+            Loading food items...
+        </div>
+    </section>
+
+    <!-- CART -->
+    <section id="cart">
+        <h2>🛒 Your Cart</h2>
+
+        <div id="cartItems">
+            Your cart is empty.
+        </div>
+
+        <h3 id="total">Total: ₹0</h3>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="checkout">
+
+        <h2>Delivery Details</h2>
+
+        <label>Name:</label>
+        <input type="text" id="customerName"
+               placeholder="Enter your name">
+
+        <label>Phone Number:</label>
+        <input type="tel" id="customerPhone"
+               placeholder="Enter phone number">
+
+        <label>Address:</label>
+        <textarea id="customerAddress"
+                  placeholder="Enter delivery address"
+                  rows="4"></textarea>
+
+        <label>PIN Code:</label>
+        <input type="text" id="customerPincode"
+               placeholder="Enter PIN code">
+
+        <button onclick="placeOrder()">Place Order</button>
+
+    </section>
+
+    <!-- ORDER HISTORY -->
+    <section id="orders">
+
+        <h2>📦 My Orders</h2>
+
+        <div id="orderContainer"></div>
+
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
