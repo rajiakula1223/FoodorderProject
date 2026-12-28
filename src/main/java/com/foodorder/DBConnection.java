@@ -1,4 +1,3 @@
-
 package com.foodorder;
 
 import java.sql.Connection;
@@ -7,9 +6,13 @@ import java.sql.DriverManager;
 public class DBConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/food_order";
+            System.getenv().getOrDefault(
+                    "DB_URL",
+                    "jdbc:mysql://localhost:3306/food_order"
+            );
 
-    private static final String USER = "root";
+    private static final String USER =
+            System.getenv().getOrDefault("DB_USER", "root");
 
     private static final String PASSWORD =
             System.getenv("DB_PASSWORD");
