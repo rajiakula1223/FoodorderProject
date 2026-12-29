@@ -341,7 +341,7 @@ function placeOrder() {
     // GET LOGGED-IN USER ID
 
     let userId =
-        localStorage.getItem("userId");
+        sessionStorage.getItem("userId");
 
 
     if (!userId) {
@@ -518,7 +518,7 @@ function viewOrders() {
 
 
     let userId =
-        localStorage.getItem("userId");
+        sessionStorage.getItem("userId");
 
 
     if (!userId) {
