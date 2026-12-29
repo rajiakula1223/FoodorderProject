@@ -7,7 +7,7 @@ let cart = [];
 
 function loadFoods() {
 
-    fetch("http://localhost:8080/foodorder/foods")
+    fetch("foods")
 
         .then(response => response.text())
 
@@ -426,7 +426,7 @@ function placeOrder() {
     // SEND ORDER TO BACKEND
 
     fetch(
-        "http://localhost:8080/foodorder/place-order",
+        "place-order",
         {
 
             method: "POST",
@@ -534,7 +534,7 @@ function viewOrders() {
 
 
     fetch(
-        "http://localhost:8080/foodorder/order-history?userId="
+        "order-history?userId="
         + userId
     )
 

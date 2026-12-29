@@ -1,3 +1,4 @@
+
 package com.foodorder;
 
 import java.sql.Connection;
@@ -21,7 +22,7 @@ public class DBConnection {
 
         try {
 
-            if (PASSWORD == null || PASSWORD.isEmpty()) {
+            if (PASSWORD == null || PASSWORD.isBlank()) {
                 throw new RuntimeException(
                         "DB_PASSWORD environment variable is missing"
                 );

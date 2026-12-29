@@ -1,3 +1,4 @@
+
 package com.foodorder;
 
 import jakarta.servlet.ServletException;
@@ -5,6 +6,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -15,66 +18,63 @@ import java.sql.ResultSet;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
+    @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
         response.setContentType("text/plain");
-        response.setHeader("Access-Control-Allow-Origin", "*");
+        response.setCharacterEncoding("UTF-8");
 
         PrintWriter out = response.getWriter();
 
-        try {
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
 
-            String email =
-                    request.getParameter("email");
+        if (email == null || password == null ||
+            email.isBlank() || password.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            out.println("Please enter email and password.");
+            return;
+        }
 
-            String password =
-                    request.getParameter("password");
+        String sql = "SELECT id, name, password FROM users WHERE email = ?";
 
-            Connection con =
-                    DBConnection.getConnection();
-
-            String sql =
-                    "SELECT id, name " +
-                    "FROM users " +
-                    "WHERE email = ? AND password = ?";
-
-            PreparedStatement ps =
-                    con.prepareStatement(sql);
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, email);
-            ps.setString(2, password);
 
-            ResultSet rs =
-                    ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            if (rs.next()) {
+                if (rs.next()) {
 
-                int userId =
-                        rs.getInt("id");
+                    String storedHash = rs.getString("password");
 
-                String name =
-                        rs.getString("name");
+                    if (storedHash != null &&
+                        BCrypt.checkpw(password, storedHash)) {
 
-                out.println("LOGIN SUCCESS");
-                out.println("USER ID: " + userId);
-                out.println("NAME: " + name);
+                        out.println("LOGIN SUCCESS");
+                        out.println("USER ID: " + rs.getInt("id"));
+                        out.println("NAME: " + rs.getString("name"));
 
-            } else {
+                    } else {
+                        response.setStatus(
+                                HttpServletResponse.SC_UNAUTHORIZED);
+                        out.println("INVALID LOGIN");
+                    }
 
-                out.println("INVALID LOGIN");
-
+                } else {
+                    response.setStatus(
+                            HttpServletResponse.SC_UNAUTHORIZED);
+                    out.println("INVALID LOGIN");
+                }
             }
 
-            rs.close();
-            ps.close();
-            con.close();
-
         } catch (Exception e) {
-
-            out.println("LOGIN ERROR:");
-            out.println(e.getMessage());
+            response.setStatus(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            out.println("LOGIN ERROR: " + e.getMessage());
         }
     }
 }
