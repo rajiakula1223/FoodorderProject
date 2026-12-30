@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Order Admin</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 25px;
+}
+h1 {
+    text-align: center;
+    color: #222;
+}
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+.order {
+    background: white;
+    padding: 20px;
+    margin: 18px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #ddd;
+}
+button {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+.status {
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Food Order Admin Dashboard</h1>
+<div id="orders">Loading orders...</div>
+</div>
+
+<script>
+async function loadOrders() {
+    const container = document.getElementById("orders");
+
+    try {
+        const response = await fetch("admin-orders");
+
+        if (response.status === 403) {
+            container.innerHTML = "Access denied. Please login with admin account.";
+            return;
+        }
+
+        if (!response.ok) {
+            container.innerHTML = "Unable to load orders.";
+            return;
+        }
+
+        const data = await response.text();
+        container.innerHTML = "";
+
+        if (!data.trim()) {
+            container.innerHTML = "No orders found.";
+            return;
+        }
+
+        const orders = {};
+
+        data.trim().split("\n").forEach(line => {
+            const p = line.split(" | ");
+
+            if (p.length < 13) return;
+
+            const id = p[0].trim();
+
+            if (!orders[id]) {
+                orders[id] = {
+                    id: id,
+                    name: p[1],
+                    email: p[2],
+                    phone: p[3],
+                    address: p[4],
+                    pincode: p[5],
+                    total: p[6],
+                    status: p[7],
+                    date: p[8],
+                    items: []
+                };
+            }
+
+            orders[id].items.push(p[10] + " x " + p[11]);
+        });
+
+        Object.values(orders).reverse().forEach(order => {
+            const card = document.createElement("div");
+            card.className = "order";
+
+            const heading = document.createElement("h2");
+            heading.textContent = "Order #" + order.id;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Customer: " + order.name +
+                " | Email: " + order.email +
+                " | Phone: " + order.phone;
+
+            const address = document.createElement("p");
+            address.textContent =
+                "Address: " + order.address +
+                " | Pincode: " + order.pincode;
+
+            const items = document.createElement("p");
+            items.textContent = "Items: " + order.items.join(", ");
+
+            const total = document.createElement("p");
+            total.textContent = "Total: ₹" + order.total;
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent = "Status: " + order.status;
+
+            const date = document.createElement("p");
+            date.textContent = "Date: " + order.date;
+
+            card.append(heading, details, address, items, total, status, date);
+
+            if (order.status.trim() === "PLACED") {
+                const button = document.createElement("button");
+                button.textContent = "Confirm Order";
+
+                button.onclick = async () => {
+                    button.disabled = true;
+
+                    try {
+                        const result = await fetch("admin-orders", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            body: "orderId=" + encodeURIComponent(order.id)
+                        });
+
+                        const message = await result.text();
+
+                        if (result.ok && message.includes("ORDER CONFIRMED")) {
+                            alert("Order #" + order.id + " confirmed!");
+                            loadOrders();
+                        } else {
+                            alert("Confirmation failed: " + message);
+                            button.disabled = false;
+                        }
+                    } catch (error) {
+                        alert("Network error. Please try again.");
+                        button.disabled = false;
+                    }
+                };
+
+                card.appendChild(button);
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Error loading orders.";
+    }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>
