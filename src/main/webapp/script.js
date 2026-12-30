@@ -1,774 +1,408 @@
-let cart = [];
 
+let cart = [];
 
 // ==========================
 // LOAD FOOD ITEMS
 // ==========================
 
 function loadFoods() {
+    const foodContainer = document.getElementById("foodContainer");
+
+    if (!foodContainer) return;
 
     fetch("foods")
-
-        .then(response => response.text())
-
+        .then(response => {
+            if (!response.ok) throw new Error("Unable to load foods");
+            return response.text();
+        })
         .then(data => {
-
-            let foodContainer =
-                document.getElementById("foodContainer");
-
             foodContainer.innerHTML = "";
 
-            let foods =
-                data.trim().split("\n");
-
-            for (let i = 0; i < foods.length; i++) {
-
-                let parts =
-                    foods[i].split(" | ");
-
-                let id =
-                    Number(parts[0]);
-
-                let name =
-                    parts[1];
-
-                let price =
-                    Number(parts[2]);
-
-                foodContainer.innerHTML += `
-                    
-                    <div class="food">
-
-                        <h3>🍽️ ${name}</h3>
-
-                        <p>₹${price}</p>
-
-                        <button onclick="addToCart(${id}, '${name}', ${price})">
-                            Add to Cart
-                        </button>
-
-                    </div>
-                `;
+            if (!data.trim()) {
+                foodContainer.innerHTML = "<p>No food items available.</p>";
+                return;
             }
 
+            const foods = data.trim().split("\n");
+
+            foods.forEach(food => {
+                const parts = food.split(" | ");
+
+                const id = Number(parts[0]);
+                const name = parts[1];
+                const price = Number(parts[2]);
+
+                if (!id || !name || isNaN(price)) return;
+
+                const foodDiv = document.createElement("div");
+                foodDiv.className = "food";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "🍽️ " + name;
+
+                const priceText = document.createElement("p");
+                priceText.textContent = "₹" + price;
+
+                const button = document.createElement("button");
+                button.textContent = "Add to Cart";
+                button.addEventListener("click", () => {
+                    addToCart(id, name, price);
+                });
+
+                foodDiv.append(heading, priceText, button);
+                foodContainer.appendChild(foodDiv);
+            });
         })
-
         .catch(error => {
-
-            console.log(
-                "Error loading foods:",
-                error
-            );
-
+            console.error("Food loading error:", error);
+            foodContainer.innerHTML = "<p>Unable to load food items.</p>";
         });
 }
-
 
 // ==========================
 // ADD TO CART
 // ==========================
 
 function addToCart(id, name, price) {
-
-    let existingItem =
-        cart.find(item => item.id === id);
+    const existingItem = cart.find(item => item.id === id);
 
     if (existingItem) {
-
         existingItem.quantity++;
-
     } else {
-
         cart.push({
-
-            id: id,
-
-            name: name,
-
-            price: price,
-
+            id,
+            name,
+            price,
             quantity: 1
-
         });
-
     }
 
     displayCart();
-
-    alert(
-        name + " added to cart!"
-    );
+    alert(name + " added to cart!");
 }
-
 
 // ==========================
 // DISPLAY CART
 // ==========================
 
 function displayCart() {
+    const cartItems = document.getElementById("cartItems");
+    const totalElement = document.getElementById("total");
 
-    let cartItems =
-        document.getElementById("cartItems");
+    if (!cartItems || !totalElement) return;
 
     cartItems.innerHTML = "";
-
     let total = 0;
 
-    for (let i = 0; i < cart.length; i++) {
+    cart.forEach((item, index) => {
+        total += item.price * item.quantity;
 
-        let item =
-            cart[i];
+        const div = document.createElement("div");
+        div.className = "cart-item";
 
-        let itemTotal =
-            item.price * item.quantity;
+        const name = document.createElement("span");
+        name.textContent = item.name;
 
-        total += itemTotal;
+        const price = document.createElement("span");
+        price.textContent = "₹" + item.price;
 
-        cartItems.innerHTML += `
-            
-            <div class="cart-item">
+        const minus = document.createElement("button");
+        minus.textContent = "−";
+        minus.addEventListener("click", () => decreaseQuantity(index));
 
-                <span>
-                    ${item.name}
-                </span>
+        const quantity = document.createElement("span");
+        quantity.textContent = item.quantity;
 
-                <span>
-                    ₹${item.price}
-                </span>
+        const plus = document.createElement("button");
+        plus.textContent = "+";
+        plus.addEventListener("click", () => increaseQuantity(index));
 
-                <button
-                    onclick="decreaseQuantity(${i})">
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => removeItem(index));
 
-                    −
+        div.append(name, price, minus, quantity, plus, remove);
+        cartItems.appendChild(div);
+    });
 
-                </button>
-
-                <span>
-                    ${item.quantity}
-                </span>
-
-                <button
-                    onclick="increaseQuantity(${i})">
-
-                    +
-
-                </button>
-
-                <button
-                    onclick="removeItem(${i})">
-
-                    Remove
-
-                </button>
-
-            </div>
-        `;
-    }
-
-    document.getElementById("total").innerText =
-        "Total: ₹" + total;
+    totalElement.textContent = "Total: ₹" + total;
 }
 
-
 // ==========================
-// INCREASE QUANTITY
+// CART QUANTITY
 // ==========================
 
 function increaseQuantity(index) {
-
+    if (!cart[index]) return;
     cart[index].quantity++;
-
     displayCart();
 }
 
-
-// ==========================
-// DECREASE QUANTITY
-// ==========================
-
 function decreaseQuantity(index) {
+    if (!cart[index]) return;
 
     cart[index].quantity--;
 
-    if (cart[index].quantity === 0) {
-
+    if (cart[index].quantity <= 0) {
         cart.splice(index, 1);
-
     }
 
     displayCart();
 }
 
-
-// ==========================
-// REMOVE ITEM
-// ==========================
-
 function removeItem(index) {
-
     cart.splice(index, 1);
-
     displayCart();
 }
 
-
-// ==========================
-// VIEW CART
-// ==========================
-
 function viewCart() {
-
-    document.getElementById("cart")
-        .scrollIntoView({
-
-            behavior: "smooth"
-
-        });
-
+    document.getElementById("cart")?.scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
+// ==========================
+// USER REGISTRATION
+// ==========================
+
+function setupRegistration() {
+    const registerForm = document.getElementById("registerForm");
+
+    if (!registerForm) return;
+
+    registerForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new URLSearchParams();
+
+        ["name", "email", "password", "phone", "pincode", "address"]
+            .forEach(field => {
+                const element = document.getElementById(field);
+                formData.append(field, element.value.trim());
+            });
+
+        fetch("register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData.toString()
+        })
+        .then(async response => {
+            const data = await response.text();
+            if (!response.ok) throw new Error(data || "Registration failed");
+            return data;
+        })
+        .then(data => {
+            alert(data);
+
+            if (data.toLowerCase().includes("success")) {
+                window.location.href = "login.html";
+            }
+        })
+        .catch(error => {
+            console.error("Registration error:", error);
+            alert("Registration failed. Please check the server logs.");
+        });
+    });
+}
 
 // ==========================
 // PLACE ORDER
 // ==========================
 
 function placeOrder() {
-
     if (cart.length === 0) {
-
         alert("Cart is empty!");
-
         return;
     }
 
+    const name = document.getElementById("customerName")?.value.trim();
+    const phone = document.getElementById("customerPhone")?.value.trim();
+    const address = document.getElementById("customerAddress")?.value.trim();
+    const pincode = document.getElementById("customerPincode")?.value.trim();
 
-    // GET DELIVERY DETAILS
-
-    let name =
-        document.getElementById("customerName").value;
-
-    let phone =
-        document.getElementById("customerPhone").value;
-
-    let address =
-        document.getElementById("customerAddress").value;
-
-    let pincode =
-        document.getElementById("customerPincode").value;
-
-
-    // NAME VALIDATION
-
-    if (name.trim() === "") {
-
-        alert(
-            "Please enter your name!"
-        );
-
+    if (!name || !phone || !address || !pincode) {
+        alert("Please fill all delivery details!");
         return;
     }
-
-
-    // PHONE VALIDATION
-
-    if (phone.trim() === "") {
-
-        alert(
-            "Please enter your phone number!"
-        );
-
-        return;
-    }
-
 
     if (!/^\d{10}$/.test(phone)) {
-
-        alert(
-            "Phone number must be 10 digits!"
-        );
-
+        alert("Phone number must be 10 digits!");
         return;
     }
-
-
-    // ADDRESS VALIDATION
-
-    if (address.trim() === "") {
-
-        alert(
-            "Please enter your address!"
-        );
-
-        return;
-    }
-
-
-    // PIN CODE VALIDATION
-
-    if (pincode.trim() === "") {
-
-        alert(
-            "Please enter your PIN code!"
-        );
-
-        return;
-    }
-
 
     if (!/^\d{6}$/.test(pincode)) {
-
-        alert(
-            "PIN code must be 6 digits!"
-        );
-
+        alert("PIN code must be 6 digits!");
         return;
     }
 
-
-    // CALCULATE TOTAL
-
-    let total = 0;
-
-    for (let i = 0; i < cart.length; i++) {
-
-        total +=
-            cart[i].price *
-            cart[i].quantity;
-
-    }
-
-
-    // GET LOGGED-IN USER ID
-
-    let userId =
-        sessionStorage.getItem("userId");
-
+    const userId = sessionStorage.getItem("userId");
 
     if (!userId) {
-
-        alert(
-            "Please login first!"
-        );
-
-        window.location.href =
-            "login.html";
-
+        alert("Please login first!");
+        window.location.href = "login.html";
         return;
     }
 
-
-    // CREATE FORM DATA
-
-    let formData =
-        new URLSearchParams();
-
-
-    formData.append(
-        "userId",
-        userId
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
     );
 
+    const formData = new URLSearchParams();
 
-    formData.append(
-        "totalAmount",
-        total
-    );
+    formData.append("userId", userId);
+    formData.append("totalAmount", total);
+    formData.append("address", address);
+    formData.append("phone", phone);
+    formData.append("pincode", pincode);
+    formData.append("itemCount", cart.length);
 
-
-    formData.append(
-        "address",
-        address
-    );
-
-
-    formData.append(
-        "phone",
-        phone
-    );
-
-
-    formData.append(
-        "pincode",
-        pincode
-    );
-
-
-    formData.append(
-        "itemCount",
-        cart.length
-    );
-
-
-    // ADD CART ITEMS
-
-    for (let i = 0; i < cart.length; i++) {
-
-        formData.append(
-            "foodId" + i,
-            cart[i].id
-        );
-
-
-        formData.append(
-            "quantity" + i,
-            cart[i].quantity
-        );
-
-
-        formData.append(
-            "price" + i,
-            cart[i].price
-        );
-
-    }
-
-
-    // SEND ORDER TO BACKEND
-
-    fetch(
-        "place-order",
-        {
-
-            method: "POST",
-
-            headers: {
-
-                "Content-Type":
-                    "application/x-www-form-urlencoded"
-
-            },
-
-            body: formData
-
-        }
-    )
-
-    .then(
-        response =>
-            response.text()
-    )
-
-    .then(data => {
-
-        alert(data);
-
-
-        if (
-            data.includes(
-                "Order placed successfully!"
-            )
-        ) {
-
-            cart = [];
-
-            displayCart();
-
-
-            document.getElementById(
-                "customerName"
-            ).value = "";
-
-
-            document.getElementById(
-                "customerPhone"
-            ).value = "";
-
-
-            document.getElementById(
-                "customerAddress"
-            ).value = "";
-
-
-            document.getElementById(
-                "customerPincode"
-            ).value = "";
-
-        }
-
-    })
-
-    .catch(error => {
-
-        console.log(
-            "Order Error:",
-            error
-        );
-
-        alert(
-            "Order failed!"
-        );
-
+    cart.forEach((item, index) => {
+        formData.append("foodId" + index, item.id);
+        formData.append("quantity" + index, item.quantity);
+        formData.append("price" + index, item.price);
     });
 
-}
+    fetch("place-order", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: formData.toString()
+    })
+    .then(response => response.text())
+    .then(data => {
+        alert(data);
 
+        if (data.includes("Order placed successfully!")) {
+            cart = [];
+            displayCart();
+
+            ["customerName", "customerPhone",
+             "customerAddress", "customerPincode"].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.value = "";
+            });
+        }
+    })
+    .catch(error => {
+        console.error("Order error:", error);
+        alert("Order failed!");
+    });
+}
 
 // ==========================
 // VIEW MY ORDERS
 // ==========================
 
 function viewOrders() {
+    const orderContainer = document.getElementById("orderContainer");
 
-    let orderContainer =
-        document.getElementById("orderContainer");
+    if (!orderContainer) return;
 
-
-    orderContainer.innerHTML =
-        "<p>Loading orders...</p>";
-
-
-    let userId =
-        sessionStorage.getItem("userId");
-
+    const userId = sessionStorage.getItem("userId");
 
     if (!userId) {
-
-        orderContainer.innerHTML =
-            "<p>Please login first.</p>";
-
-        window.location.href =
-            "login.html";
-
+        alert("Please login first!");
+        window.location.href = "login.html";
         return;
     }
 
+    orderContainer.innerHTML = "<p>Loading orders...</p>";
 
-    fetch(
-        "order-history?userId="
-        + userId
-    )
-
-    .then(
-        response =>
-            response.text()
-    )
-
-    .then(data => {
-
-
-        if (data.trim() === "") {
-
-            orderContainer.innerHTML =
-                "<p>No orders found.</p>";
-
-            return;
-        }
-
-
-        if (
-            data.includes(
-                "ORDER HISTORY ERROR"
-            )
-        ) {
-
-            orderContainer.innerHTML =
-                "<p>Unable to load orders.</p>";
-
-            return;
-        }
-
-
-        let rows =
-            data.trim().split("\n");
-
-
-        let orders = {};
-
-
-        // GROUP ORDER ITEMS
-
-        for (
-            let i = 0;
-            i < rows.length;
-            i++
-        ) {
-
-            let parts =
-                rows[i].split(" | ");
-
-
-            let orderId =
-                parts[0];
-
-
-            let foodName =
-                parts[1];
-
-
-            let quantity =
-                parts[2];
-
-
-            let price =
-                parts[3];
-
-
-            let total =
-                parts[4];
-
-
-            let status =
-                parts[5];
-
-
-            let address =
-                parts[6];
-
-
-            let date =
-                parts[7];
-
-
-            if (!orders[orderId]) {
-
-                orders[orderId] = {
-
-                    total: total,
-
-                    status: status,
-
-                    address: address,
-
-                    date: date,
-
-                    items: []
-
-                };
-
+    fetch("order-history?userId=" + encodeURIComponent(userId))
+        .then(response => response.text())
+        .then(data => {
+            if (!data.trim()) {
+                orderContainer.innerHTML = "<p>No orders found.</p>";
+                return;
             }
 
+            if (data.includes("ORDER HISTORY ERROR")) {
+                orderContainer.innerHTML = "<p>Unable to load orders.</p>";
+                return;
+            }
 
-            orders[orderId].items.push({
+            const orders = {};
 
-                foodName:
+            data.trim().split("\n").forEach(row => {
+                const parts = row.split(" | ");
+
+                const [orderId, foodName, quantity, price,
+                    total, status, address, date] = parts;
+
+                if (!orderId || !foodName) return;
+
+                if (!orders[orderId]) {
+                    orders[orderId] = {
+                        total,
+                        status,
+                        address,
+                        date,
+                        items: []
+                    };
+                }
+
+                orders[orderId].items.push({
                     foodName,
-
-                quantity:
                     quantity,
-
-                price:
                     price
-
+                });
             });
 
-        }
+            orderContainer.innerHTML = "";
 
+            Object.entries(orders).forEach(([orderId, order]) => {
+                const div = document.createElement("div");
+                div.className = "order";
 
-        // DISPLAY ORDERS
+                const heading = document.createElement("h3");
+                heading.textContent = "🧾 Order #" + orderId;
+                div.appendChild(heading);
 
-        orderContainer.innerHTML = "";
+                order.items.forEach(item => {
+                    const p = document.createElement("p");
+                    p.textContent =
+                        "🍽️ " + item.foodName +
+                        " | Quantity: " + item.quantity +
+                        " | Price: ₹" + item.price;
+                    div.appendChild(p);
+                });
 
+                const details = document.createElement("p");
+                details.textContent =
+                    "Total: ₹" + order.total +
+                    " | Address: " + order.address +
+                    " | Status: " + order.status +
+                    " | Date: " + order.date;
 
-        for (
-            let orderId in orders
-        ) {
-
-            let order =
-                orders[orderId];
-
-
-            let itemsHTML =
-                "";
-
-
-            for (
-                let i = 0;
-                i < order.items.length;
-                i++
-            ) {
-
-                let item =
-                    order.items[i];
-
-
-                itemsHTML += `
-                    
-                    <div class="order-item">
-
-                        <p>
-                            🍽️ ${item.foodName}
-                        </p>
-
-                        <p>
-                            Quantity:
-                            ${item.quantity}
-                        </p>
-
-                        <p>
-                            Price:
-                            ₹${item.price}
-                        </p>
-
-                    </div>
-                `;
-
-            }
-
-
-            orderContainer.innerHTML += `
-                
-                <div class="order">
-
-                    <h3>
-                        🧾 Order #${orderId}
-                    </h3>
-
-                    ${itemsHTML}
-
-                    <h4>
-                        Total: ₹${order.total}
-                    </h4>
-
-                    <p>
-                        📍 Address:
-                        ${order.address}
-                    </p>
-
-                    <p>
-                        📌 Status:
-                        ${order.status}
-                    </p>
-
-                    <p>
-                        📅 Date:
-                        ${order.date}
-                    </p>
-
-                    <hr>
-
-                </div>
-            `;
-
-        }
-
-    })
-
-
-    .catch(error => {
-
-        console.log(
-            "Order History Error:",
-            error
-        );
-
-        orderContainer.innerHTML =
-            "<p>Unable to load orders.</p>";
-
-    });
-
-
-    document.getElementById("orders")
-        .scrollIntoView({
-
-            behavior: "smooth"
-
+                div.appendChild(details);
+                orderContainer.appendChild(div);
+            });
+        })
+        .catch(error => {
+            console.error("Order history error:", error);
+            orderContainer.innerHTML = "<p>Unable to load orders.</p>";
         });
 
+    document.getElementById("orders")?.scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
-
 // ==========================
-// START
+// START APPLICATION
 // ==========================
 
-loadFoods();
+document.addEventListener("DOMContentLoaded", function() {
+    setupRegistration();
+
+    if (document.getElementById("foodContainer")) {
+        loadFoods();
+    }
+
+    if (document.getElementById("cartItems")) {
+        displayCart();
+    }
+});
