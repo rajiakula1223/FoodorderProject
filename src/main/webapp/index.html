@@ -1,11 +1,229 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Order</title>
-    <link rel="stylesheet" href="style.css">
+
+    <title>Food Order - Delicious Food</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #fffaf5;
+            color: #333;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav h1 {
+            color: #e87516;
+            font-size: 26px;
+        }
+
+        nav div {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            background: #f28c28;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #d96d0d;
+            transform: translateY(-2px);
+        }
+
+        /* HERO */
+
+        .hero {
+            background: linear-gradient(120deg, #f28c28, #ffb45e);
+            color: white;
+            padding: 65px 20px;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 17px;
+        }
+
+        /* COMMON SECTIONS */
+
+        section {
+            width: 90%;
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+
+        section h2 {
+            color: #e87516;
+            font-size: 26px;
+            margin-bottom: 25px;
+        }
+
+        /* FOOD MENU */
+
+        .food-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        #foodContainer > div {
+            background: #fffaf5;
+            border: 1px solid #f5e4d3;
+            border-radius: 15px;
+            padding: 22px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        #foodContainer > div:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.09);
+        }
+
+        #foodContainer button {
+            margin-top: 12px;
+        }
+
+        /* CART */
+
+        #cartItems {
+            padding: 18px;
+            background: #fffaf5;
+            border-radius: 12px;
+            line-height: 2;
+        }
+
+        #total {
+            color: #e87516;
+            margin-top: 20px;
+            font-size: 22px;
+        }
+
+        /* CHECKOUT */
+
+        #checkout label {
+            display: block;
+            margin: 17px 0 8px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        #checkout input,
+        #checkout textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            outline: none;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        #checkout input:focus,
+        #checkout textarea:focus {
+            border-color: #f28c28;
+            box-shadow: 0 0 0 3px rgba(242,140,40,0.12);
+        }
+
+        #checkout button {
+            margin-top: 22px;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        /* ORDER HISTORY */
+
+        #orderContainer {
+            line-height: 1.8;
+        }
+
+        #orderContainer > div {
+            background: #fffaf5;
+            border: 1px solid #f5e4d3;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #33271f;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 600px) {
+
+            nav {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav div {
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 27px;
+            }
+
+            section {
+                width: 94%;
+                padding: 20px;
+                margin: 25px auto;
+            }
+
+            section h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
 
     <!-- LOGIN CHECK -->
     <script>
@@ -13,32 +231,50 @@
             window.location.replace("login.html");
         }
     </script>
+
 </head>
 
 <body>
 
     <!-- NAVBAR -->
+
     <nav>
         <h1>🍔 Food Order</h1>
 
         <div>
-            <button onclick="viewCart()">View Cart</button>
-            <button onclick="viewOrders()">My Orders</button>
-            <button onclick="window.location.href='login.html'">Login</button>
+            <button onclick="viewCart()">🛒 View Cart</button>
+
+            <button onclick="viewOrders()">📦 My Orders</button>
+
+            <button onclick="sessionStorage.clear(); window.location.href='login.html'">
+                Logout
+            </button>
         </div>
     </nav>
 
+    <!-- HERO SECTION -->
+
+    <div class="hero">
+        <h2>Delicious Food, Delivered Fresh!</h2>
+        <p>Explore our menu and enjoy your favourite meals.</p>
+    </div>
+
     <!-- FOOD MENU -->
+
     <section id="menu">
-        <h2>Our Food Menu</h2>
+
+        <h2>🍽️ Our Food Menu</h2>
 
         <div id="foodContainer" class="food-container">
             Loading food items...
         </div>
+
     </section>
 
     <!-- CART -->
+
     <section id="cart">
+
         <h2>🛒 Your Cart</h2>
 
         <div id="cartItems">
@@ -46,35 +282,55 @@
         </div>
 
         <h3 id="total">Total: ₹0</h3>
+
     </section>
 
     <!-- CHECKOUT -->
+
     <section id="checkout">
 
-        <h2>Delivery Details</h2>
+        <h2>🚚 Delivery Details</h2>
 
-        <label>Name:</label>
-        <input type="text" id="customerName"
-               placeholder="Enter your name">
+        <label for="customerName">Full Name</label>
 
-        <label>Phone Number:</label>
-        <input type="tel" id="customerPhone"
-               placeholder="Enter phone number">
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Enter your name"
+        >
 
-        <label>Address:</label>
-        <textarea id="customerAddress"
-                  placeholder="Enter delivery address"
-                  rows="4"></textarea>
+        <label for="customerPhone">Phone Number</label>
 
-        <label>PIN Code:</label>
-        <input type="text" id="customerPincode"
-               placeholder="Enter PIN code">
+        <input
+            type="tel"
+            id="customerPhone"
+            placeholder="Enter phone number"
+        >
 
-        <button onclick="placeOrder()">Place Order</button>
+        <label for="customerAddress">Delivery Address</label>
+
+        <textarea
+            id="customerAddress"
+            placeholder="Enter your delivery address"
+            rows="4"
+        ></textarea>
+
+        <label for="customerPincode">PIN Code</label>
+
+        <input
+            type="text"
+            id="customerPincode"
+            placeholder="Enter PIN code"
+        >
+
+        <button onclick="placeOrder()">
+            Confirm & Place Order
+        </button>
 
     </section>
 
     <!-- ORDER HISTORY -->
+
     <section id="orders">
 
         <h2>📦 My Orders</h2>
@@ -83,7 +339,14 @@
 
     </section>
 
+    <!-- FOOTER -->
+
+    <footer>
+        <p>© 2026 Food Order | Made with ❤️ for Food Lovers</p>
+    </footer>
+
     <script src="script.js"></script>
 
 </body>
 </html>
+```
