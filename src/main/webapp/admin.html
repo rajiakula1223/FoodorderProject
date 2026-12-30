@@ -1,46 +1,93 @@
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Food Order Admin</title>
+<title>Food Order Admin Dashboard</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #f4f6f9;
     margin: 0;
     padding: 25px;
+    color: #333;
 }
-h1 {
-    text-align: center;
-    color: #222;
-}
+
 .container {
     max-width: 1100px;
     margin: auto;
 }
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #222;
+}
+
 .order {
     background: white;
-    padding: 20px;
-    margin: 18px 0;
+    padding: 22px;
+    margin-bottom: 20px;
     border-radius: 12px;
-    box-shadow: 0 3px 10px #ddd;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
 }
+
+.order h2 {
+    color: #333;
+    margin-top: 0;
+}
+
+.order p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.placed {
+    color: #d97706;
+}
+
+.confirmed {
+    color: #198754;
+}
+
 button {
     background: #198754;
     color: white;
     border: none;
-    padding: 11px 20px;
-    border-radius: 6px;
+    padding: 12px 20px;
+    border-radius: 7px;
     cursor: pointer;
+    font-size: 15px;
+    margin-top: 10px;
 }
+
+button:hover {
+    background: #146c43;
+}
+
 button:disabled {
     background: gray;
     cursor: not-allowed;
 }
-.status {
-    font-weight: bold;
+
+.message {
+    text-align: center;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
 }
 </style>
 </head>
@@ -48,45 +95,64 @@ button:disabled {
 <body>
 
 <div class="container">
-<h1>Food Order Admin Dashboard</h1>
-<div id="orders">Loading orders...</div>
+
+<header>
+    <h1>Food Order Admin Dashboard</h1>
+    <p>Manage and confirm customer orders</p>
+</header>
+
+<div id="orders" class="message">
+    Loading orders...
+</div>
+
 </div>
 
 <script>
+
 async function loadOrders() {
+
     const container = document.getElementById("orders");
 
+    container.textContent = "Loading orders...";
+
     try {
+
         const response = await fetch("admin-orders");
 
         if (response.status === 403) {
-            container.innerHTML = "Access denied. Please login with admin account.";
+            container.textContent =
+                "Access denied. Please login with admin account.";
             return;
         }
 
         if (!response.ok) {
-            container.innerHTML = "Unable to load orders.";
+            container.textContent =
+                "Unable to load orders. Status: " + response.status;
             return;
         }
 
         const data = await response.text();
+
         container.innerHTML = "";
 
         if (!data.trim()) {
-            container.innerHTML = "No orders found.";
+            container.textContent = "No orders found.";
             return;
         }
 
         const orders = {};
 
-        data.trim().split("\n").forEach(line => {
-            const p = line.split(" | ");
+        data.trim().split(/\r?\n/).forEach(line => {
 
-            if (p.length < 13) return;
+            const p = line.split(" | ").map(x => x.trim());
 
-            const id = p[0].trim();
+            // Correct format contains 12 columns
+            if (p.length < 12) return;
+
+            const id = p[0];
 
             if (!orders[id]) {
+
                 orders[id] = {
                     id: id,
                     name: p[1],
@@ -99,87 +165,164 @@ async function loadOrders() {
                     date: p[8],
                     items: []
                 };
+
             }
 
-            orders[id].items.push(p[10] + " x " + p[11]);
+            orders[id].items.push(
+                p[10] + " x " + p[11]
+            );
+
         });
 
-        Object.values(orders).reverse().forEach(order => {
+        const orderList = Object.values(orders).reverse();
+
+        if (orderList.length === 0) {
+            container.textContent = "No valid orders found.";
+            return;
+        }
+
+        orderList.forEach(order => {
+
             const card = document.createElement("div");
             card.className = "order";
 
             const heading = document.createElement("h2");
             heading.textContent = "Order #" + order.id;
 
-            const details = document.createElement("p");
-            details.textContent =
-                "Customer: " + order.name +
-                " | Email: " + order.email +
-                " | Phone: " + order.phone;
+            const customer = document.createElement("p");
+            customer.textContent =
+                "Customer: " + order.name;
+
+            const email = document.createElement("p");
+            email.textContent =
+                "Email: " + order.email;
+
+            const phone = document.createElement("p");
+            phone.textContent =
+                "Phone: " + order.phone;
 
             const address = document.createElement("p");
             address.textContent =
-                "Address: " + order.address +
-                " | Pincode: " + order.pincode;
+                "Address: " + order.address;
+
+            const pincode = document.createElement("p");
+            pincode.textContent =
+                "Pincode: " + order.pincode;
 
             const items = document.createElement("p");
-            items.textContent = "Items: " + order.items.join(", ");
+            items.textContent =
+                "Items: " + order.items.join(", ");
 
             const total = document.createElement("p");
-            total.textContent = "Total: ₹" + order.total;
+            total.textContent =
+                "Total Amount: ₹" + order.total;
 
             const status = document.createElement("p");
             status.className = "status";
-            status.textContent = "Status: " + order.status;
+
+            status.textContent =
+                "Status: " + order.status;
+
+            if (order.status === "CONFIRMED") {
+                status.classList.add("confirmed");
+            } else {
+                status.classList.add("placed");
+            }
 
             const date = document.createElement("p");
-            date.textContent = "Date: " + order.date;
+            date.textContent =
+                "Order Date: " + order.date;
 
-            card.append(heading, details, address, items, total, status, date);
+            card.append(
+                heading,
+                customer,
+                email,
+                phone,
+                address,
+                pincode,
+                items,
+                total,
+                status,
+                date
+            );
 
-            if (order.status.trim() === "PLACED") {
+            if (order.status === "PLACED") {
+
                 const button = document.createElement("button");
+
                 button.textContent = "Confirm Order";
 
-                button.onclick = async () => {
+                button.onclick = async function() {
+
                     button.disabled = true;
+                    button.textContent = "Confirming...";
 
                     try {
+
                         const result = await fetch("admin-orders", {
                             method: "POST",
                             headers: {
-                                "Content-Type": "application/x-www-form-urlencoded"
+                                "Content-Type":
+                                    "application/x-www-form-urlencoded"
                             },
-                            body: "orderId=" + encodeURIComponent(order.id)
+                            body:
+                                "orderId=" +
+                                encodeURIComponent(order.id)
                         });
 
                         const message = await result.text();
 
-                        if (result.ok && message.includes("ORDER CONFIRMED")) {
-                            alert("Order #" + order.id + " confirmed!");
+                        if (
+                            result.ok &&
+                            message.includes("ORDER CONFIRMED")
+                        ) {
+
+                            alert(
+                                "Order #" + order.id +
+                                " confirmed successfully!"
+                            );
+
                             loadOrders();
+
                         } else {
+
                             alert("Confirmation failed: " + message);
+
                             button.disabled = false;
+                            button.textContent = "Confirm Order";
+
                         }
+
                     } catch (error) {
+
                         alert("Network error. Please try again.");
+
                         button.disabled = false;
+                        button.textContent = "Confirm Order";
+
                     }
+
                 };
 
                 card.appendChild(button);
+
             }
 
             container.appendChild(card);
+
         });
 
     } catch (error) {
-        container.textContent = "Error loading orders.";
+
+        container.textContent =
+            "Error loading orders. Please refresh the page.";
+
     }
+
 }
 
 loadOrders();
+
 </script>
 
 </body>
