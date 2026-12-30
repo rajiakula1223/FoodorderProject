@@ -6,6 +6,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -23,8 +24,7 @@ public class LoginServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        response.setContentType("text/plain");
-        response.setCharacterEncoding("UTF-8");
+        response.setContentType("text/plain;charset=UTF-8");
 
         PrintWriter out = response.getWriter();
 
@@ -33,48 +33,71 @@ public class LoginServlet extends HttpServlet {
 
         if (email == null || password == null ||
             email.isBlank() || password.isBlank()) {
+
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             out.println("Please enter email and password.");
             return;
         }
 
-        String sql = "SELECT id, name, password FROM users WHERE email = ?";
+        String sql =
+            "SELECT id, name, password, role FROM users WHERE email = ?";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, email);
+            ps.setString(1, email.trim());
 
             try (ResultSet rs = ps.executeQuery()) {
 
-                if (rs.next()) {
+                boolean loginSuccess = false;
+
+                while (rs.next()) {
 
                     String storedHash = rs.getString("password");
 
                     if (storedHash != null &&
                         BCrypt.checkpw(password, storedHash)) {
 
+                        int userId = rs.getInt("id");
+                        String userName = rs.getString("name");
+                        String role = rs.getString("role");
+
+                        if (role == null) {
+                            role = "CUSTOMER";
+                        }
+
+                        HttpSession session = request.getSession(true);
+                        request.changeSessionId();
+
+                        session.setAttribute("userId", userId);
+                        session.setAttribute("userName", userName);
+                        session.setAttribute("role", role);
+
                         out.println("LOGIN SUCCESS");
-                        out.println("USER ID: " + rs.getInt("id"));
-                        out.println("NAME: " + rs.getString("name"));
+                        out.println("USER ID: " + userId);
+                        out.println("NAME: " + userName);
+                        out.println("ROLE: " + role);
 
-                    } else {
-                        response.setStatus(
-                                HttpServletResponse.SC_UNAUTHORIZED);
-                        out.println("INVALID LOGIN");
+                        loginSuccess = true;
+                        break;
                     }
+                }
 
-                } else {
+                if (!loginSuccess) {
                     response.setStatus(
-                            HttpServletResponse.SC_UNAUTHORIZED);
+                        HttpServletResponse.SC_UNAUTHORIZED);
                     out.println("INVALID LOGIN");
                 }
             }
 
         } catch (Exception e) {
+
+            getServletContext().log("Login failed", e);
+
             response.setStatus(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            out.println("LOGIN ERROR: " + e.getMessage());
+                HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+
+            out.println("LOGIN ERROR");
         }
     }
 }
