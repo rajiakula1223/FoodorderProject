@@ -1,57 +1,174 @@
-html
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Login - Food Order</title>
 
-    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 40px 32px;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(120, 70, 20, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e87516;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 23px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #f28c28;
+            box-shadow: 0 0 0 3px rgba(242, 140, 40, 0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #f28c28;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #df7414;
+            transform: translateY(-2px);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #e87516;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 22px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <div class="login-container">
 
-        <h1>?? Food Order</h1>
+        <div class="logo">🍽️</div>
 
-        <h2>Login</h2>
+        <h1>Food Order</h1>
+
+        <p class="subtitle">Delicious food, delivered with love!</p>
+
+        <h2>Welcome Back!</h2>
 
         <form id="loginForm">
 
-            <label for="email">Email:</label>
+            <label for="email">📧 Email Address</label>
 
             <input
                 type="email"
                 id="email"
                 placeholder="Enter your email"
+                autocomplete="email"
                 required
             >
 
-            <label for="password">Password:</label>
+            <label for="password">🔒 Password</label>
 
             <input
                 type="password"
                 id="password"
                 placeholder="Enter your password"
+                autocomplete="current-password"
                 required
             >
 
-            <button type="submit">
-                Login
-            </button>
+            <button type="submit">Login →</button>
 
         </form>
 
-        <p>
+        <p class="register-link">
             Don't have an account?
-            <a href="register.html">Register</a>
+            <a href="register.html">Create Account</a>
         </p>
 
     </div>
-
 
     <script>
 
@@ -70,7 +187,6 @@ html
 
             formData.append("email", email);
             formData.append("password", password);
-
 
             fetch("login", {
 
@@ -93,38 +209,28 @@ html
 
                 if (result.startsWith("LOGIN SUCCESS")) {
 
-                    // GET USER ID FROM SERVER RESPONSE
-
                     const lines = result.split(/\r?\n/);
 
                     let userId = "";
-
                     let userName = "";
 
                     for (let line of lines) {
 
                         if (line.startsWith("USER ID:")) {
-
                             userId =
                                 line.substring("USER ID:".length).trim();
-
                         }
 
                         if (line.startsWith("NAME:")) {
-
                             userName =
                                 line.substring("NAME:".length).trim();
-
                         }
 
                     }
 
-                    // SAVE LOGIN DETAILS
-
                     if (userId !== "") {
 
                         sessionStorage.setItem("userId", userId);
-
                         sessionStorage.setItem("userName", userName);
 
                         alert("Login successful!");
